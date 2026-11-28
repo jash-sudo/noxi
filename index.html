@@ -8,11 +8,9 @@
   <title>Jash — Portfolio</title>
   <style>
     :root{color-scheme:dark;--bg:#11110f;--panel:#191917;--text:#f3f1eb;--muted:#a19f97;--line:#33322e;--accent:#c6f277;--max:980px}
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
     body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:inherit}
-    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    a{color:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
     header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
     .wordmark{font-weight:750;letter-spacing:-.04em;text-decoration:none}
     .edit{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:999px;transition:.2s}
@@ -25,7 +23,6 @@
     .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
     .button{display:inline-flex;align-items:center;gap:10px;padding:11px 16px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:650;border:1px solid var(--line);transition:transform .2s,border-color .2s}
     .button:hover{transform:translateY(-2px);border-color:var(--accent)}
-    .button.primary{background:var(--accent);border-color:var(--accent);color:#171910}
     section{padding-top:32px;margin-top:34px;border-top:1px solid var(--line)}
     .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:18px}
     h2{font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:650}
@@ -36,8 +33,7 @@
     .tag{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
     .project h3{font-size:23px;letter-spacing:-.04em;margin:12px 0 6px}
     .project p{font-size:14px;color:var(--muted);margin:0 0 22px}
-    .project a{margin-top:auto;text-decoration:none;font-size:13px;font-weight:650}
-    .project a span{color:var(--accent);padding-left:4px}
+    .project a{margin-top:auto;text-decoration:none;font-size:13px;font-weight:650}.project a span{color:var(--accent);padding-left:4px}
     .socials{display:flex;gap:10px;flex-wrap:wrap}
     .socials a{padding:9px 13px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13px;color:#d7d5ce}
     .socials a:hover{border-color:var(--accent);color:var(--accent)}
@@ -56,7 +52,7 @@
     <main id="top">
       <div class="eyebrow"><span class="dot"></span><span id="eyebrow">Builder of NOXI</span></div>
       <h1 id="headline">I make useful things for the web.</h1>
-      <p class="intro" id="intro">A home for the projects and tools I build. I’m currently working on NOXI.</p>
+      <p class="intro" id="intro">I build small projects and browser tools for the web.</p>
       <div class="actions" id="actions"></div>
       <section aria-labelledby="about-title">
         <div class="section-head"><h2 id="about-title">A little about me</h2></div>
@@ -83,7 +79,7 @@
       document.getElementById("brand").textContent=name.slice(0,1).toUpperCase()+".";
       document.getElementById("eyebrow").textContent=data.eyebrow||"";
       document.getElementById("headline").textContent=data.headline||"";
-      document.getElementById("intro").textContent=data.about||"";
+      document.getElementById("intro").textContent=data.intro||"";
       document.getElementById("about").textContent=data.about||"";
       document.getElementById("footer-name").textContent=name;
       const socials=Array.isArray(data.socials)?data.socials:[];
