@@ -1,12 +1,105 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NOXI Tools</title>
-<meta http-equiv="refresh" content="0; url=tools.html">
-<link rel="canonical" href="tools.html">
-<script>location.replace('tools.html'+location.search+location.hash);</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <meta name="description" content="Projects and work by Jash.">
+  <title>Jash — Portfolio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#11110f;--panel:#191917;--text:#f3f1eb;--muted:#a19f97;--line:#33322e;--accent:#c6f277;--max:980px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+    .wordmark{font-weight:750;letter-spacing:-.04em;text-decoration:none}
+    .edit{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:999px;transition:.2s}
+    .edit:hover,.edit:focus-visible{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+    main{padding:clamp(64px,12vw,132px) 0 76px}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px #c6f27788}
+    h1{font-size:clamp(48px,9vw,92px);line-height:.98;letter-spacing:-.075em;max-width:850px;margin:24px 0}
+    .intro{font-size:clamp(18px,2.7vw,23px);color:var(--muted);max-width:620px;margin:0}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .button{display:inline-flex;align-items:center;gap:10px;padding:11px 16px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:650;border:1px solid var(--line);transition:transform .2s,border-color .2s}
+    .button:hover{transform:translateY(-2px);border-color:var(--accent)}
+    .button.primary{background:var(--accent);border-color:var(--accent);color:#171910}
+    section{padding-top:32px;margin-top:34px;border-top:1px solid var(--line)}
+    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:18px}
+    h2{font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:650}
+    .about{max-width:680px;color:#d0cec7;margin:0}
+    .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+    .project{min-height:205px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;transition:transform .2s,border-color .2s}
+    .project:hover{transform:translateY(-3px);border-color:#66645b}
+    .tag{color:var(--accent);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+    .project h3{font-size:23px;letter-spacing:-.04em;margin:12px 0 6px}
+    .project p{font-size:14px;color:var(--muted);margin:0 0 22px}
+    .project a{margin-top:auto;text-decoration:none;font-size:13px;font-weight:650}
+    .project a span{color:var(--accent);padding-left:4px}
+    .socials{display:flex;gap:10px;flex-wrap:wrap}
+    .socials a{padding:9px 13px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13px;color:#d7d5ce}
+    .socials a:hover{border-color:var(--accent);color:var(--accent)}
+    footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:14px}
+    .error{color:var(--muted);font-size:14px}
+    @media(max-width:560px){.wrap{width:min(var(--max),calc(100% - 28px))}header{padding:16px 0}main{padding-top:62px}.project{min-height:185px}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+  </style>
 </head>
-<body style="background:#050505;color:#eee;font-family:system-ui,sans-serif"><p>Opening <a style="color:#fff" href="tools.html">NOXI Tools</a>…</p></body>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="wordmark" href="#top" id="brand">J.</a>
+      <a class="edit" href="https://github.com/jash-sudo/noxi/edit/main/portfolio.json">Edit portfolio ↗</a>
+    </header>
+    <main id="top">
+      <div class="eyebrow"><span class="dot"></span><span id="eyebrow">Builder of NOXI</span></div>
+      <h1 id="headline">I make useful things for the web.</h1>
+      <p class="intro" id="intro">A home for the projects and tools I build. I’m currently working on NOXI.</p>
+      <div class="actions" id="actions"></div>
+      <section aria-labelledby="about-title">
+        <div class="section-head"><h2 id="about-title">A little about me</h2></div>
+        <p class="about" id="about"></p>
+      </section>
+      <section aria-labelledby="work-title">
+        <div class="section-head"><h2 id="work-title">Selected work</h2></div>
+        <div class="projects" id="projects"></div>
+      </section>
+      <section aria-labelledby="find-title">
+        <div class="section-head"><h2 id="find-title">Find me</h2></div>
+        <div class="socials" id="socials"></div>
+      </section>
+    </main>
+    <footer><span id="footer-name">Jash</span><span>Made with NOXI · <a href="https://noxi.lol/tools.html">Explore the tools</a></span></footer>
+  </div>
+  <script>
+    const safeUrl=value=>{try{const u=new URL(value,location.href);return u.protocol==="https:"||u.protocol==="http:"?u.href:null}catch{return null}};
+    const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+    fetch("./portfolio.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Could not load portfolio.json");return r.json()}).then(data=>{
+      const name=data.name||"Portfolio";
+      document.title=name+" — Portfolio";
+      document.querySelector('meta[name="description"]').content=data.headline||"Projects and work by "+name+".";
+      document.getElementById("brand").textContent=name.slice(0,1).toUpperCase()+".";
+      document.getElementById("eyebrow").textContent=data.eyebrow||"";
+      document.getElementById("headline").textContent=data.headline||"";
+      document.getElementById("intro").textContent=data.about||"";
+      document.getElementById("about").textContent=data.about||"";
+      document.getElementById("footer-name").textContent=name;
+      const socials=Array.isArray(data.socials)?data.socials:[];
+      const actions=document.getElementById("actions"),socialWrap=document.getElementById("socials");
+      socials.forEach(item=>{const href=safeUrl(item.url);if(!href)return;const a=el("a","button",item.label||"Link");a.href=href;a.target="_blank";a.rel="noopener noreferrer";actions.append(a);const b=el("a","",item.label||"Link");b.href=href;b.target="_blank";b.rel="noopener noreferrer";socialWrap.append(b)});
+      const projects=document.getElementById("projects");
+      (Array.isArray(data.projects)?data.projects:[]).forEach(item=>{
+        const card=el("article","project"),tag=el("div","tag",item.tag||"Project"),title=el("h3","",item.title||"Untitled"),desc=el("p","",item.description||"");
+        card.append(tag,title,desc);
+        const href=safeUrl(item.url);if(href){const a=el("a","");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.append(document.createTextNode("View project "));a.append(el("span","", "↗"));card.append(a)}
+        projects.append(card);
+      });
+      if(!projects.children.length)projects.append(el("p","error","Add a project in portfolio.json to show it here."));
+      if(data.location){const place=el("span","",data.location);document.querySelector("footer").prepend(place)}
+      if(data.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){const mail=el("a","button","Email me");mail.href="mailto:"+data.email;actions.append(mail)}
+    }).catch(()=>{document.getElementById("projects").append(el("p","error","Portfolio content could not load. Check that portfolio.json is valid JSON."))});
+  </script>
+</body>
 </html>
