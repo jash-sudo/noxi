@@ -1,11 +1,14 @@
 services:
   - type: web
     name: noxi
-    runtime: docker
+    runtime: node
     plan: free
     branch: noxi-platform
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    buildCommand: npm ci && npm run build
+    startCommand: npm run db:migrate && npm run db:seed && npm run start
+    domains:
+      - noxi.lol
+      - www.noxi.lol
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
