@@ -16,7 +16,7 @@ Set `DATABASE_URL` to a PostgreSQL connection string. `npm run db:migrate` invok
 
 ## Storage
 
-`STORAGE_DRIVER=local` writes validated image uploads under `UPLOAD_DIR` (default `apps/web/public/uploads` when run from the web workspace). `STORAGE_DRIVER=minio` stores them in the configured bucket and serves them through the app's asset route. The first upload creates the bucket if it does not exist.
+`STORAGE_DRIVER=local` writes validated image uploads under `UPLOAD_DIR` (default `apps/web/public/uploads` when run from the web workspace). `STORAGE_DRIVER=minio` stores them in the configured bucket and serves them through the app's asset route. The first upload creates the bucket if it does not exist. `STORAGE_DRIVER=s3` uses `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY`; create the bucket in the provider before using the application.
 
 ## First administrator
 
