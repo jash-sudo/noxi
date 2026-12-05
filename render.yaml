@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: noxi
+    runtime: docker
+    plan: free
+    branch: noxi-platform
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXTAUTH_URL
+        value: https://noxi.lol
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://noxi.lol
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        value: admin@noxi.lol
+      - key: BOOTSTRAP_ADMIN_USERNAME
+        value: noxi
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: us-east-1
+      - key: S3_BUCKET
+        value: noxi-assets
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
