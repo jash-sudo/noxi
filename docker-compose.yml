@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: blockstead
+      POSTGRES_PASSWORD: blockstead
+      POSTGRES_DB: blockstead
+    ports: ['5432:5432']
+    volumes: ['postgres-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U blockstead -d blockstead']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: blockstead
+      MINIO_ROOT_PASSWORD: blockstead-secret
+    ports: ['9000:9000', '9001:9001']
+    volumes: ['minio-data:/data']
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://blockstead:blockstead@db:5432/blockstead?schema=public
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-local-development-secret-change-me-please}
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-noxi}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      STORAGE_DRIVER: minio
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: blockstead
+      MINIO_SECRET_KEY: blockstead-secret
+      MINIO_BUCKET: assets
+      PORT: 3000
+    ports: ['3000:3000']
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  minio-data:

@@ -1,0 +1,7 @@
+node_modules
+.next
+coverage
+packages/database/generated
+package-lock.json
+work
+outputs
