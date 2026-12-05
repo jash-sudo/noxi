@@ -12,7 +12,7 @@ To start the entire stack in containers, run `docker compose up --build`. Postgr
 
 ## Database migrations
 
-Set `DATABASE_URL` to a PostgreSQL connection string. `npm run db:migrate` invokes `prisma migrate dev` and will create a development migration when the database is reachable. `npm run db:push` is a quick schema sync for disposable local environments. Back up production data and apply reviewed migrations as a release step.
+Set `DATABASE_URL` to a PostgreSQL connection string. `npm run db:migrate` invokes `prisma migrate dev` and will create a development migration when the database is reachable. `npm run db:deploy` applies committed migrations with `prisma migrate deploy` for release environments. `npm run db:push` is a quick schema sync for disposable local environments.
 
 ## Storage
 
@@ -21,3 +21,5 @@ Set `DATABASE_URL` to a PostgreSQL connection string. `npm run db:migrate` invok
 ## First administrator
 
 Set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` as private environment secrets before the first production start. The idempotent startup seed creates the reserved `@noxi` account with the `ADMIN` role. Use a unique password with at least 16 characters. Never put it in source control. The admin route is restricted to `ADMIN` and `MODERATOR` accounts.
+
+For a no-cost Vercel + Supabase setup, use the production checklist in [DEPLOYMENT.md](DEPLOYMENT.md). Set Vercel's project Root Directory to `apps/web`; its build command applies committed migrations and seeds starter content before building Next.js.

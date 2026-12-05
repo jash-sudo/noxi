@@ -4,6 +4,7 @@ import './globals.css';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { PresenceHeartbeat } from '@/components/presence-heartbeat';
 
 export const metadata: Metadata = {
   title: 'Noxi — Build, play, belong',
@@ -14,6 +15,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body>
+        {session?.user?.id && <PresenceHeartbeat />}
         <header className="site-head">
           <div className="head-inner">
             <Link className="brand" href="/">

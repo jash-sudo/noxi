@@ -65,6 +65,7 @@ model User {
   bannedAt         DateTime?
   banReason        String?
   lastDailyReward  DateTime?
+  lastSeenAt       DateTime?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   games            Game[]
@@ -91,6 +92,8 @@ model User {
   sessions         Session[]
   accounts         Account[]
   groupPosts       GroupPost[]
+
+  @@index([lastSeenAt])
 }
 
 model Session {

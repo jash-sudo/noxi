@@ -7,8 +7,8 @@ Noxi is an open-source, browser-based community platform for original block-buil
 - Next.js 15, React 19, strict TypeScript, Tailwind CSS, reusable UI and API packages.
 - PostgreSQL data model managed with Prisma, including accounts, profiles, games, assets, catalog, wallet, friends, messages, groups, forum, moderation, notifications, and badges.
 - Credentials authentication with bcrypt password hashing, signed JWT sessions, same-origin checks, Zod validation, and endpoint rate limits.
-- Game discovery, publishing, search, categories, visits, likes, favorites, comments, profiles, avatar settings, inventory, catalog publishing and purchases, daily rewards, friend requests, inbox, live online status, follows, groups and roles, forum replies, reports, notifications, and a staff desk.
-- Local, MinIO, or S3-compatible image storage, Socket.IO authenticated online presence, Docker Compose, Vitest, Playwright, ESLint, Prettier, and GitHub Actions.
+- Game discovery, publishing, search, categories, visits, likes, favorites, comments, profiles, avatar settings, inventory, catalog publishing and purchases, daily rewards, friend requests, inbox, online status, follows, groups and roles, forum replies, reports, notifications, and a staff desk.
+- Local, MinIO, or S3-compatible image storage, authenticated Socket.IO for local hosting and database-backed presence for serverless hosting, Docker Compose, Vitest, Playwright, ESLint, Prettier, and GitHub Actions.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ You can use `STORAGE_DRIVER=local` with `UPLOAD_DIR=./public/uploads` for local 
 
 ## Deployment
 
-`render.yaml` configures the `noxi-platform` branch for Render's free web-service plan and attaches `noxi.lol` and `www.noxi.lol`. The free web instance sleeps after inactivity, and its local filesystem is temporary, so configure persistent PostgreSQL and S3-compatible image storage before launch. See [DEPLOYMENT.md](DEPLOYMENT.md) for provider setup and the required environment variables. The current free service plan does not include email delivery; email verification remains disabled until a mail provider is configured.
+For a no-cost personal deployment with `noxi.lol`, use Vercel Hobby with Supabase Free. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for repository import, environment variables, persistent image storage, and GoDaddy DNS. The free plans have usage caps; do not add a payment method or upgrade. Email verification remains disabled until a mail provider is configured.
 
 ## Commands
 
@@ -43,7 +43,8 @@ You can use `STORAGE_DRIVER=local` with `UPLOAD_DIR=./public/uploads` for local 
 | `npm run db:generate` | Generate Prisma Client                                                                 |
 | `npm run db:push`     | Apply the current schema to a development database                                     |
 | `npm run db:migrate`  | Create/apply a Prisma development migration                                            |
-| `npm run db:seed`     | Load starter content and create/promote the configured `@noxi` administrator          |
+| `npm run db:deploy`   | Apply committed migrations to a deployment database                                    |
+| `npm run db:seed`     | Load starter content and create/promote the configured `@noxi` administrator           |
 
 For production, set strong secrets, use TLS, restrict database and MinIO networks, and run a reviewed Prisma migration before deploying. The Docker Compose web container uses `prisma db push` for a convenient local stack; production releases should use migrations.
 
@@ -51,7 +52,7 @@ For production, set strong secrets, use TLS, restrict database and MinIO network
 
 Passwords are hashed with bcrypt (12 rounds); credential sessions use NextAuth's signed, HTTP-only cookie flow. Mutating JSON endpoints enforce same-origin requests, validate inputs, require a session, and apply basic per-process rate limiting. Prisma parameterizes database access. Configure a reverse proxy to pass the real client IP and apply shared/distributed rate limits when running multiple instances. Email verification is optional and intentionally disabled until an email delivery provider is configured.
 
-Socket.IO presence shares the authenticated app server. The game preview is a renderer integration point: the platform stores original game listings and community features but does not ship an engine or game runtime.
+Local and Docker hosting use an authenticated Socket.IO presence server. Serverless deployments use authenticated, rate-limited database heartbeat polling so online status works without a long-lived socket process. The game preview is a renderer integration point: the platform stores original game listings and community features but does not ship an engine or game runtime.
 
 ## Repository layout
 

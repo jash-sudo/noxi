@@ -1,27 +1,49 @@
-# Noxi deployment
+# Free deployment
 
-The repository includes a Render Blueprint in `render.yaml`. It deploys the `noxi-platform` branch as one free Node web service and configures `noxi.lol` and `www.noxi.lol`. Keep a free-tier Supabase project for PostgreSQL and S3-compatible Storage. Do not add paid services or upgrade the Render or Supabase plans for this setup.
+Noxi can run on the Vercel Hobby plan with Supabase Free for a small, personal community project. Both are $0 plans; do not add a payment method, start a trial, or upgrade. Free services have usage limits and can throttle or pause after those limits. Vercel Hobby custom domains are included. The app uses database-backed presence polling in production so it runs on Vercel's serverless Next.js runtime; the Socket.IO server remains available for the bundled Docker/local setup.
 
-## Prepare Supabase
+## 1. Prepare Supabase
 
-1. Use a free project in the `noxi` Supabase organization. A free project can pause after a week without activity; resume it before deploying if needed.
-2. In Storage, create a private bucket named `noxi-assets`.
-3. Create an S3 access key for that project and retain the access key ID and secret in the Render environment settings.
-4. Copy the PostgreSQL connection string from the Supabase Connect panel. Use the session pooler connection when direct connections are unavailable from the deployment host. Include `sslmode=require` and URL-encode special characters in the password.
+Use the existing free Supabase project or create one within the free-project allowance. If it is paused, resume it. Wait until the dashboard says **Healthy** before continuing.
 
-## Apply the Render Blueprint
+1. In **Storage**, create a private bucket called `noxi-assets`.
+2. In **Storage → Configuration → S3**, enable the S3 protocol and create an access key pair. Copy the secret key when Supabase shows it; it is only displayed once. Note the endpoint and region shown on that page.
+3. In **Connect → Direct** choose **Session pooler** and copy the URI. It needs the database password. If you reset that password, enter it in the connection URI and URL-encode special characters. Keep `sslmode=require`.
 
-1. Open the Render Blueprint sync linked to this repository and review it. It creates a single Free web service; the plan does not add a Render database, disk, or other paid resource.
-2. Supply the manual values for `DATABASE_URL`, `BOOTSTRAP_ADMIN_PASSWORD`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY`. The other values, including `NEXTAUTH_SECRET`, are set by the Blueprint.
-3. Use a unique administrator password with at least 16 characters. On first start the seed creates or promotes the reserved `@noxi` account using `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`.
-4. Wait for the service to become healthy at its `onrender.com` address. The start command applies Prisma migrations and seeds starter content.
+## 2. Import the GitHub project to Vercel
 
-Render Free services can sleep after 15 minutes without traffic and may take about a minute to start again. The free web instance has temporary local disk, so `STORAGE_DRIVER=s3` is required for uploads to survive restarts. Render pauses the free service rather than charging for outbound bandwidth over its included amount when no payment method is attached. Supabase Free provides limited database, egress, and storage quotas; monitor usage in its dashboard and do not upgrade the plan.
+1. Sign in to Vercel with the GitHub account that can access `jash-sudo/noxi`, then import that repository.
+2. Choose the `noxi-platform` branch and set **Root Directory** to `apps/web`. Keep the detected Next.js framework and the default build settings; `apps/web/vercel.json` runs production migrations and starter seeding before the Next.js build.
+3. Add these Production environment variables in the Vercel project settings. Enter secrets directly into Vercel so they do not need to be pasted into chat or committed to Git.
 
-## Point GoDaddy DNS at Render
+| Key                        | Value                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | Supabase session-pooler URI, including the database password and `sslmode=require` |
+| `NEXTAUTH_URL`             | `https://noxi.lol`                                                                 |
+| `NEXTAUTH_SECRET`          | A unique random secret, for example output from `openssl rand -base64 32`          |
+| `NEXT_PUBLIC_SITE_URL`     | `https://noxi.lol`                                                                 |
+| `BOOTSTRAP_ADMIN_EMAIL`    | An email address you control; this is the login email for reserved account `@noxi` |
+| `BOOTSTRAP_ADMIN_USERNAME` | `noxi`                                                                             |
+| `BOOTSTRAP_ADMIN_PASSWORD` | A unique password of at least 16 characters for `@noxi`                            |
+| `STORAGE_DRIVER`           | `s3`                                                                               |
+| `S3_ENDPOINT`              | Endpoint from Supabase Storage's S3 configuration                                  |
+| `S3_REGION`                | Region from Supabase Storage's S3 configuration                                    |
+| `S3_BUCKET`                | `noxi-assets`                                                                      |
+| `S3_ACCESS_KEY`            | Supabase S3 access key ID                                                          |
+| `S3_SECRET_KEY`            | Supabase S3 secret access key                                                      |
+| `S3_FORCE_PATH_STYLE`      | `true`                                                                             |
+| `S3_AUTO_CREATE_BUCKET`    | `false`                                                                            |
 
-After the Render service is healthy and both custom domains show DNS instructions, replace only the existing website routing records in GoDaddy with the exact values Render displays. Keep unrelated Zoho verification and DMARC TXT records. Render automatically provisions TLS after DNS verification. Test both `https://noxi.lol` and `https://www.noxi.lol` before considering the cutover complete.
+The first production build applies `prisma migrate deploy` and runs the idempotent starter seed. The seed creates or promotes the `@noxi` account using the configured login email and password. Redeploy after changing production environment variables.
 
-## Local development
+## 3. Add the custom domain and update GoDaddy
 
-For Docker-based development, follow the local database and MinIO instructions in [INSTALL.md](INSTALL.md). The production Blueprint does not use local upload storage or Docker Compose.
+Wait for the first Vercel deployment to succeed before changing DNS.
+
+1. In Vercel **Project → Settings → Domains**, add `noxi.lol` and `www.noxi.lol`. Use the exact DNS record values Vercel displays.
+2. In GoDaddy DNS, replace only the existing website routing records for `@` and `www` with those Vercel values. Leave unrelated records in place, including Zoho verification, email/MX, DMARC, and other TXT records.
+3. Wait until Vercel reports both domains as verified and HTTPS is ready. Check `https://noxi.lol`, `https://www.noxi.lol`, registration, login, image upload, and the `@noxi` administrator account.
+
+## Free plan limits
+
+Vercel Hobby is intended for personal projects and has capped build, function, and bandwidth usage. Supabase Free has capped database and storage quotas and may pause inactive projects. Noxi does not require a paid Render service for this setup. Monitor usage and keep both providers on their free plans; if a quota is reached, the site may pause or reject requests until the quota resets.
