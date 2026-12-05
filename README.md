@@ -8,7 +8,7 @@ Noxi is an open-source, browser-based community platform for original block-buil
 - PostgreSQL data model managed with Prisma, including accounts, profiles, games, assets, catalog, wallet, friends, messages, groups, forum, moderation, notifications, and badges.
 - Credentials authentication with bcrypt password hashing, signed JWT sessions, same-origin checks, Zod validation, and endpoint rate limits.
 - Game discovery, publishing, search, categories, visits, likes, favorites, comments, profiles, avatar settings, inventory, catalog publishing and purchases, daily rewards, friend requests, inbox, live online status, follows, groups and roles, forum replies, reports, notifications, and a staff desk.
-- Local or MinIO image storage, Socket.IO authenticated online presence, Docker Compose, Vitest, Playwright, ESLint, Prettier, and GitHub Actions.
+- Local, MinIO, or S3-compatible image storage, Socket.IO authenticated online presence, Docker Compose, Vitest, Playwright, ESLint, Prettier, and GitHub Actions.
 
 ## Quick start
 
@@ -24,7 +24,11 @@ Requirements: Node.js 20.11+, npm 10+, Docker Desktop (for the bundled PostgreSQ
 
 The reserved administrator handle is `@noxi`. Set `BOOTSTRAP_ADMIN_EMAIL` and a unique `BOOTSTRAP_ADMIN_PASSWORD` (at least 16 characters) in the host's secret settings before the first production start. The startup seed creates that account with the `ADMIN` role; it never writes the password into the repository. Handles including `admin`, `administrator`, `roblox`, `robloxadmin`, `support`, and `noxi` are reserved from public registration.
 
-You can use `STORAGE_DRIVER=local` with `UPLOAD_DIR=./public/uploads` for local image files. The default Compose app configuration selects MinIO. Uploads accept PNG, JPEG, WebP, and GIF images up to 5 MB.
+You can use `STORAGE_DRIVER=local` with `UPLOAD_DIR=./public/uploads` for local image files. The default Compose app configuration selects MinIO. Set `STORAGE_DRIVER=s3` and the `S3_*` variables for another S3-compatible provider. Uploads accept PNG, JPEG, WebP, and GIF images up to 5 MB.
+
+## Deployment
+
+`render.yaml` configures the `noxi-platform` branch for Render's free web-service plan and attaches `noxi.lol` and `www.noxi.lol`. The free web instance sleeps after inactivity, and its local filesystem is temporary, so configure persistent PostgreSQL and S3-compatible image storage before launch. See [DEPLOYMENT.md](DEPLOYMENT.md) for provider setup and the required environment variables. The current free service plan does not include email delivery; email verification remains disabled until a mail provider is configured.
 
 ## Commands
 
