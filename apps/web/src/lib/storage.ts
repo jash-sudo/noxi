@@ -14,6 +14,29 @@ const allowed = new Map([
   ['image/webp', 'webp'],
   ['image/gif', 'gif'],
 ]);
+
+export function usesS3Storage(): boolean {
+  return process.env.STORAGE_DRIVER === 'minio' || process.env.STORAGE_DRIVER === 's3';
+}
+
+export function createAssetS3Client(): S3Client {
+  const minio = process.env.STORAGE_DRIVER === 'minio';
+  const legacyEndpoint = `${process.env.MINIO_USE_SSL === 'true' ? 'https' : 'http'}://${process.env.MINIO_ENDPOINT ?? 'localhost'}:${Number(process.env.MINIO_PORT ?? 9000)}`;
+  return new S3Client({
+    region: process.env.S3_REGION ?? (minio ? 'us-east-1' : 'auto'),
+    ...(process.env.S3_ENDPOINT || minio ? { endpoint: process.env.S3_ENDPOINT ?? legacyEndpoint } : {}),
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
+    credentials: {
+      accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? 'blockstead',
+      secretAccessKey: process.env.S3_SECRET_KEY ?? process.env.MINIO_SECRET_KEY ?? 'blockstead-secret',
+    },
+  });
+}
+
+export function assetBucket(): string {
+  return process.env.S3_BUCKET ?? process.env.MINIO_BUCKET ?? 'assets';
+}
+
 export async function saveImage(file: File): Promise<{ url: string; key: string }> {
   if (!allowed.has(file.type)) throw new Error('Use a PNG, JPEG, WebP, or GIF image.');
   if (file.size < 1 || file.size > 5 * 1024 * 1024)
@@ -31,22 +54,15 @@ export async function saveImage(file: File): Promise<{ url: string; key: string 
           : bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
             bytes.subarray(8, 12).toString('ascii') === 'WEBP';
   if (!valid) throw new Error('The image contents do not match the selected file type.');
-  if (process.env.STORAGE_DRIVER === 'minio') {
-    const protocol = process.env.MINIO_USE_SSL === 'true' ? 'https' : 'http';
-    const client = new S3Client({
-      region: 'us-east-1',
-      endpoint: `${protocol}://${process.env.MINIO_ENDPOINT ?? 'localhost'}:${Number(process.env.MINIO_PORT ?? 9000)}`,
-      forcePathStyle: true,
-      credentials: {
-        accessKeyId: process.env.MINIO_ACCESS_KEY ?? 'blockstead',
-        secretAccessKey: process.env.MINIO_SECRET_KEY ?? 'blockstead-secret',
-      },
-    });
-    const bucket = process.env.MINIO_BUCKET ?? 'assets';
-    try {
-      await client.send(new HeadBucketCommand({ Bucket: bucket }));
-    } catch {
-      await client.send(new CreateBucketCommand({ Bucket: bucket }));
+  if (usesS3Storage()) {
+    const client = createAssetS3Client();
+    const bucket = assetBucket();
+    if (process.env.S3_AUTO_CREATE_BUCKET === 'true' || process.env.STORAGE_DRIVER === 'minio') {
+      try {
+        await client.send(new HeadBucketCommand({ Bucket: bucket }));
+      } catch {
+        await client.send(new CreateBucketCommand({ Bucket: bucket }));
+      }
     }
     await client.send(
       new PutObjectCommand({ Bucket: bucket, Key: key, Body: bytes, ContentType: file.type }),
