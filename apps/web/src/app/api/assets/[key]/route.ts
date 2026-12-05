@@ -1,9 +1,10 @@
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { NextResponse } from 'next/server';
+import { assetBucket, createAssetS3Client, usesS3Storage } from '@/lib/storage';
 
 export const runtime = 'nodejs';
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string }> }) {
-  if (process.env.STORAGE_DRIVER !== 'minio') {
+  if (!usesS3Storage()) {
     return NextResponse.json({ error: 'Asset not found.' }, { status: 404 });
   }
   const { key } = await params;
@@ -11,18 +12,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
     return NextResponse.json({ error: 'Asset not found.' }, { status: 404 });
   }
   try {
-    const protocol = process.env.MINIO_USE_SSL === 'true' ? 'https' : 'http';
-    const client = new S3Client({
-      region: 'us-east-1',
-      endpoint: `${protocol}://${process.env.MINIO_ENDPOINT ?? 'localhost'}:${Number(process.env.MINIO_PORT ?? 9000)}`,
-      forcePathStyle: true,
-      credentials: {
-        accessKeyId: process.env.MINIO_ACCESS_KEY ?? 'blockstead',
-        secretAccessKey: process.env.MINIO_SECRET_KEY ?? 'blockstead-secret',
-      },
-    });
-    const asset = await client.send(
-      new GetObjectCommand({ Bucket: process.env.MINIO_BUCKET ?? 'assets', Key: key }),
+    const asset = await createAssetS3Client().send(
+      new GetObjectCommand({ Bucket: assetBucket(), Key: key }),
     );
     if (!asset.Body) return NextResponse.json({ error: 'Asset not found.' }, { status: 404 });
     const body = await asset.Body.transformToByteArray();
