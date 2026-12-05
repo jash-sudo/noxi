@@ -27,14 +27,20 @@ export function createAssetS3Client(): S3Client {
     ...(process.env.S3_ENDPOINT || minio ? { endpoint: process.env.S3_ENDPOINT ?? legacyEndpoint } : {}),
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
     credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? 'blockstead',
-      secretAccessKey: process.env.S3_SECRET_KEY ?? process.env.MINIO_SECRET_KEY ?? 'blockstead-secret',
+      accessKeyId: minio
+        ? (process.env.MINIO_ACCESS_KEY ?? process.env.S3_ACCESS_KEY ?? 'blockstead')
+        : (process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? 'blockstead'),
+      secretAccessKey: minio
+        ? (process.env.MINIO_SECRET_KEY ?? process.env.S3_SECRET_KEY ?? 'blockstead-secret')
+        : (process.env.S3_SECRET_KEY ?? process.env.MINIO_SECRET_KEY ?? 'blockstead-secret'),
     },
   });
 }
 
 export function assetBucket(): string {
-  return process.env.S3_BUCKET ?? process.env.MINIO_BUCKET ?? 'assets';
+  return process.env.STORAGE_DRIVER === 'minio'
+    ? (process.env.MINIO_BUCKET ?? process.env.S3_BUCKET ?? 'assets')
+    : (process.env.S3_BUCKET ?? process.env.MINIO_BUCKET ?? 'assets');
 }
 
 export async function saveImage(file: File): Promise<{ url: string; key: string }> {
