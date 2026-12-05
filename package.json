@@ -1,0 +1,30 @@
+{
+  "name": "blockstead-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @blockstead/web",
+    "build": "npm run build --workspace @blockstead/web",
+    "start": "npm run start --workspace @blockstead/web",
+    "lint": "npm run lint --workspace @blockstead/web",
+    "test": "npm run test --workspace @blockstead/web",
+    "test:e2e": "npm run test:e2e --workspace @blockstead/web",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,tsx,css}\" \"apps/web/*.ts\" \"apps/web/*.mjs\" \"apps/web/e2e/*.ts\" \"packages/**/*.ts\" \"packages/**/*.tsx\" \"*.md\" \".github/workflows/*.yml\" \"docker-compose.yml\"",
+    "db:generate": "npm run db:generate --workspace @blockstead/database",
+    "db:migrate": "npm run db:migrate --workspace @blockstead/database",
+    "db:deploy": "npm run db:deploy --workspace @blockstead/database",
+    "db:push": "npm run db:push --workspace @blockstead/database",
+    "db:seed": "npm run db:seed --workspace @blockstead/database"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

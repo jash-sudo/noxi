@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+coverage/
+.env
+.env.local
+*.log
+apps/web/public/uploads/**
+!apps/web/public/uploads/.gitkeep
+packages/database/generated/
+work/
+outputs/
+playwright-report/
+test-results/
