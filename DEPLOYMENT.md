@@ -13,7 +13,7 @@ Use the existing free Supabase project or create one within the free-project all
 ## 2. Import the GitHub project to Vercel
 
 1. Sign in to Vercel with the GitHub account that can access `jash-sudo/noxi`, then import that repository.
-2. Choose the `noxi-platform` branch and set **Root Directory** to `apps/web`. Keep the detected Next.js framework and the default build settings; `apps/web/vercel.json` runs production migrations and starter seeding before the Next.js build.
+2. Choose the `main` branch and set **Root Directory** to `apps/web`. Keep the detected Next.js framework and the default build settings; `apps/web/vercel.json` runs production migrations and starter seeding before the Next.js build.
 3. Add these Production environment variables in the Vercel project settings. Enter secrets directly into Vercel so they do not need to be pasted into chat or committed to Git.
 
 | Key                        | Value                                                                              |
